@@ -419,7 +419,7 @@ html.pvon body{padding-bottom:80px}
     <p class="mid gold hl drop" id="l3" style="animation-delay:.75s;font-weight:700">جاهز تشيك ليستك؟</p>
   </section>
   <main id="main"><div class="msg rv">جاري التحميل…</div></main>
-  <footer><span>لاكريستا · La Cresta · v8</span></footer>
+  <footer><span>لاكريستا · La Cresta · v9</span></footer>
 </div>
 <div class="wrap" id="dash" hidden></div>
 <button class="todash" id="toDash" hidden>📊 لوحة المتابعة</button>
@@ -645,7 +645,7 @@ const SHEETS=[
 ['Restrooms cleaned & stocked','تنظيف دورات المياه وتعبئة المستلزمات'],
 ['Dining area floor clean','نظافة أرضية الصالة'],
 ['Cleaning supply shortages reported','الإبلاغ عن نواقص مواد التنظيف']]}];
-SHEETS.push({id:'dreport',type:'report',dueMin:1560,dueAr:'2:00 ص (بعد منتصف الليل)',dueEn:'2:00 AM',ar:'التقرير اليومي',en:'Daily report',items:[['Staff','الموظفون'],['Customers','العملاء'],['Products','المنتجات'],['General notes','ملاحظات عامة']]});
+SHEETS.push({id:'dreport',type:'report',dueMin:1740,dueAr:'5:00 ص (الفجر)',dueEn:'5:00 AM',ar:'التقرير اليومي',en:'Daily report',items:[['Staff','الموظفون'],['Customers','العملاء'],['Products','المنتجات'],['General notes','ملاحظات عامة']]});
 const REPSEC=[['staff','الموظفون','Staff','حضور - انصراف - نظافة شخصية - أداء - انضباط','Attendance - leaving - personal hygiene - performance - discipline',''],['cust','العملاء','Customers','شكوى - رضا - اقتراح - تعويضات','Complaints - satisfaction - suggestions - compensation','لا يوجد'],['prod','المنتجات','Products','نظافة الطبق - حرارته - مذاقه - ملاحظة - تأخير','Plate cleanliness - temperature - taste - notes - delays',''],['notes','ملاحظات عامة','General notes','','','']];
 (function(){const s=[];for(let m=420;m<=1440;m+=30){const h=Math.floor(m/60)%24,mi=String(m%60).padStart(2,'0'),h12=h%12||12,am=(m<720||m===1440);s.push([h12+':'+mi+' '+(am?'AM':'PM'),'الساعة '+h12+':'+mi+(am?' ص':' م'),null,m]);}
 SHEETS.push({id:'restroom',ar:'سجل دورة المياه',en:'Restroom Log · every 30 min',auto:true,items:s});})();
@@ -962,7 +962,7 @@ async function upsert(ref,f){try{await ref.update(f)}catch(e1){let s=null;try{s=
 function packE(e){const o={...e};if(e.xs)o.xs=Object.entries(e.xs).map(([i,r])=>[+i,r]);o.checks=Object.keys(e.checks||{}).map(Number);o.vals=Object.entries(e.vals||{}).map(([i,v])=>[+i,v]);if(e.slots)o.slots=Object.entries(e.slots).map(([i,x])=>[+i,x.o,x.s,x.a||'',x.t||0]);return o}
 function unpackE(e){if(!e||typeof e!=='object')return e;const o={...e};if(Array.isArray(e.xs)){o.xs={};e.xs.forEach(([i,r])=>{o.xs[i]=r})}if(Array.isArray(e.checks)){o.checks={};e.checks.forEach(i=>{o.checks[i]=true})}if(Array.isArray(e.vals)){o.vals={};e.vals.forEach(([i,v])=>{o.vals[i]=v})}if(Array.isArray(e.slots)){o.slots={};e.slots.forEach(([i,a,b,c,t])=>{o.slots[i]={o:a,s:b,a:c||'',t:t||0}})}return o}
 function unpackDoc(d){const o={};for(const [k,v] of Object.entries(d||{}))o[k]=k.startsWith('d_')?unpackE(v):v;return o}
-const today=()=>ymd(riyadh(Date.now()-3*3600e3));
+const today=()=>ymd(riyadh(Date.now()-6*3600e3));
 const shiftDay=(d,k)=>{const t=new Date(d+'T12:00:00');t.setDate(t.getDate()+k);return ymd(t)};
 const hm=(ts,l)=>new Date(ts).toLocaleTimeString(l||'ar-SA',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Riyadh'});
 const real=s=>s.items.filter(it=>it[0]!=='#').length;
@@ -974,7 +974,7 @@ const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k
 const rkey=(date,id)=>'r_'+date+'_'+id;
 const DEADLINE={am:'12:30',pm:'18:30'},DLAR={am:'12:30 م',pm:'6:30 م'},DLEN={am:'12:30 PM',pm:'6:30 PM'};
 /* working hours: "HH:MM-HH:MM" (24h). Deadline = shift deadline, or 1½ h after the start for a late start */
-const SHDEF={am:'11:00-19:00',pm:'17:00-01:00'};
+const SHDEF={am:'17:00-01:00',pm:'17:00-01:00'};
 const toMin=t=>{const x=/^(\d{1,2}):(\d{2})$/.exec(String(t||'').trim());return x?(+x[1])*60+(+x[2]):null};
 const startMin=tm=>tm?toMin(String(tm).split('-')[0]):null;
 const fmtMin=(mn,l)=>{const h=Math.floor(mn/60)%24,mm=String(mn%60).padStart(2,'0'),h12=(h%12)||12;return l==='ar'?h12+':'+mm+' '+(h<12?'ص':'م'):h12+':'+mm+' '+(h<12?'AM':'PM')};
@@ -1235,7 +1235,7 @@ async function dayView(){const D=vD;shownSheets='day:'+D;
   teamView(D);reveal($('#main'))}
 /* checklists open 15 minutes before the shift starts */
 let lockAt=null;
-const nowWorkMin=()=>{const t=riyadh(Date.now()),mn=t.getHours()*60+t.getMinutes();return mn<180?mn+1440:mn};
+const nowWorkMin=()=>{const t=riyadh(Date.now()),mn=t.getHours()*60+t.getMinutes();return mn<360?mn+1440:mn};
 function tasks(){
   if(vD){dayView();return}
   const ap=approval();
@@ -1246,7 +1246,7 @@ function tasks(){
   const st0=a&&!a.off&&list.length?startMin(a.tm||SHDEF[a.sh||sh||'am']):null;
   lockAt=st0!=null&&!window.__NOLOCK&&nowWorkMin()<st0-15&&!list.some(id=>mine[key(id)])?st0-15:null;
   shownSheets=list.join(',')+'|'+sh+'|'+JSON.stringify(a||{})+'|'+lockAt;
-  const d=riyadh(Date.now()-3*3600e3).toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'});
+  const d=riyadh(Date.now()-6*3600e3).toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'});
   const chip=a&&a.off||!(list.length||(a&&(a.st||[]).length))?'':`<span class="shiftchip">${esc(shiftName(sh))} · ${esc(hoursOf(a,sh,lang))}</span>`;
   $('#main').innerHTML=`<div class="stack">${dnavHTML()}
    ${award&&award.winners&&award.winners[0]?`<div class="award rv">🏆 <div><small>${esc(t_('empMonth'))}</small><b>${esc((()=>{const w=award.winners[0],p=rosterById()[w.key];return p?(lang==='ar'?(p.ar||p.name):(p.name||p.ar)):w.name})())}</b></div>${award.winners[0].key===myKey?'<span>🎉</span>':''}</div>`:''}
@@ -1375,7 +1375,7 @@ const repSecs=v=>v==='bar'?BARSEC.map(([k,a,e,f])=>({k,a,e,h:'',he:'',f})):REPSE
 const repFlat=v=>repSecs(v).flatMap(S=>S.f.map(([k,a])=>[k,S.a+(a?' · '+a:''),S.h||'']));
 const myRepV=()=>{const a=myAssign(),st=(a&&a.st)||[];return st.includes('bar_sup')&&!st.includes('supervisor')?'bar':''};
 function reportForm(id,box,prev){const r=prev.rep||{},ar=lang==='ar',v=r.__v!==undefined?r.__v:myRepV();box.dataset.rv=v;
-  box.innerHTML=`<p class="sub" style="margin:0 0 8px">${ar?'يُرفع نهاية اليوم من 12 الليل إلى 2 الليل، وبعدها يُسجّل تأخير. يوصل لمدير الفرع.':'Send it at the end of the day, 12–2 AM. After 2 AM it counts as late. It goes to the branch manager.'}</p>`
+  box.innerHTML=`<p class="sub" style="margin:0 0 8px">${ar?'يُرفع آخر التشغيل قبل 5:00 الفجر، وبعدها يُسجّل تأخير. يوصل للمدير.':'Send it at the end of operation, before 5:00 AM. After that it counts as late. It goes to the manager.'}</p>`
    +repSecs(v).map((S,si)=>`<div class="lbl rsec"><span class="rh">${esc(ar?S.a:S.e)}</span>${S.h?`<small>${esc(ar?S.h:S.he)}</small>`:''}${S.f.map(([k,a,e,def,multi])=>multi
      ?`<textarea data-rk="${k}" data-si="${si}" maxlength="2000" placeholder="${esc(ar?'اكتب هنا…':'Write here…')}">${esc(r[k]!=null?r[k]:def)}</textarea>`
      :`<label class="rfl"><span>${esc(ar?a:e)}</span><input data-rk="${k}" data-si="${si}" maxlength="300" value="${esc(r[k]!=null?r[k]:def)}" placeholder="—"></label>`).join('')}</div>`).join('')
@@ -1703,7 +1703,7 @@ function renderReports(){
   $('#tiles').innerHTML=`<div class="tile"><b style="color:var(--ok)">${es.length}</b>تقارير وصلت</div><div class="tile"><b style="color:${P.length>es.length?'var(--warn)':'var(--ok)'}">${Math.max(0,P.length-es.filter(e=>P.some(p=>p.uid===e.by)).length)}</b>ما وصل</div><div class="tile"><b>${esc(dayLabel(boardDate).split(' ')[0])}</b>اليوم</div>`;
   const card=e=>{const r=e.rep||{};return `<div class="card repcard"><div class="rch"><b>${esc(who(e.by))}</b><small>${(()=>{const lm=lateMin(e,boardDate);return lm?`<span class="pill p-bad">⏰ متأخر ${fmtLate(lm)}</span> `:lm===0?'<span class="pill p-ok">في الوقت</span> ':''})()}${esc((()=>{const s=staffAll[e.by];const pa=s&&planFor(boardDate,pkey(e.by,s));return pa&&pa.st?pa.st.map(x=>roleById[x]?roleById[x].ar:x).join(' + '):''})())} · ${hm(e.ts)}</small></div>${repFlat(r.__v).map(([k,a,h])=>`<div class="rsv"><span>${esc(a)}${h?`<small class="rhint">${esc(h)}</small>`:''}</span><div>${esc(r[k]||'—')}</div></div>`).join('')}</div>`};
   const missing=P.filter(p=>!es.some(e=>e.by===p.uid));
-  body.innerHTML=(es.length?es.map(card).join(''):'')+missing.map(p=>`<div class="row"><div class="t"><b>${esc(p.name)}</b><small>${p.uid?'':'لم يسجّل بعد'}</small></div><span class="pill ${Date.now()>dueTs(boardDate,'pm','dreport')?'p-bad':'p-warn'}">${Date.now()>dueTs(boardDate,'pm','dreport')?'⏰ متأخر – ما رفع التقرير':'بانتظار (12 – 2 الليل)'}</span></div>`).join('')||'<div class="msg">ما فيه تقارير لهذا اليوم.</div>';
+  body.innerHTML=(es.length?es.map(card).join(''):'')+missing.map(p=>`<div class="row"><div class="t"><b>${esc(p.name)}</b><small>${p.uid?'':'لم يسجّل بعد'}</small></div><span class="pill ${Date.now()>dueTs(boardDate,'pm','dreport')?'p-bad':'p-warn'}">${Date.now()>dueTs(boardDate,'pm','dreport')?'⏰ متأخر – ما رفع التقرير':'بانتظار (قبل 5 الفجر)'}</span></div>`).join('')||'<div class="msg">ما فيه تقارير لهذا اليوم.</div>';
 }
 function renderMonth(){
   const body=$('#dbody'),PP=people().filter(p=>p.uid);
@@ -1754,8 +1754,8 @@ function renderPlan(){
      +`<div class="card stack" style="margin-top:10px;padding:12px">${addOpen?`<b style="font-size:17px">➕ موظف جديد</b>
 <label class="lbl">١. اسم الموظف<div class="addrow"><input id="nn_ar" placeholder="الاسم بالعربي" maxlength="40"><input id="nn_en" placeholder="Name in English (اختياري)" dir="ltr" maxlength="40"></div></label>
 <div class="lbl">٢. المسمى <small>(تقدر تختار أكثر من واحد)</small><div class="chips" id="nn_st">${ROLES.map(r=>`<button type="button" data-nst="${r.id}" class="${addSt.includes(r.id)?'on':''}">${esc(r.ar)}</button>`).join('')}</div></div>
-<div class="lbl">٣. الوردية والدوام<div class="seg2" id="nn_shs"><button type="button" data-nsh="am" class="on">☀️ صباحي</button><button type="button" data-nsh="pm">🌙 مسائي</button></div>
-<div class="ptm"><span>من</span><input type="time" id="nn_f" value="${SHDEF.am.split('-')[0]}"><span>إلى</span><input type="time" id="nn_t" value="${SHDEF.am.split('-')[1]}"></div></div>
+<div class="lbl">٣. وقت الدوام<div class="seg2" id="nn_shs" hidden><button type="button" data-nsh="pm" class="on">🌙 مسائي</button></div>
+<div class="ptm"><span>من</span><input type="time" id="nn_f" value="${SHDEF.pm.split('-')[0]}"><span>إلى</span><input type="time" id="nn_t" value="${SHDEF.pm.split('-')[1]}"></div></div>
 <label class="lbl">٤. يوم الإجازة<select id="nn_off">${offOpts('')}</select></label>
 <div class="err" id="nn_e"></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-pa="addsave" style="flex:1">حفظ الموظف</button><button class="btn" data-pa="addcancel">إلغاء</button></div>`:`<button class="btn pri" data-pa="add">➕ إضافة موظف جديد</button>${roster.length?'':'<p class="sub" style="margin:6px 0 0">ابدأ بإضافة أول موظف: اسمه، مسماه، دوامه، ويوم إجازته — كلها من مكان واحد.</p>'}`}</div>`
@@ -2021,7 +2021,7 @@ const CL_DEN=[500,200,100,50,20,10,5,1];
 const CL_ROWS=[['mada','شبكة مدى','MADA','pay'],['cash','كاش','CASH','pay'],
   ['chefs','ذا شيفز','THE CHEFZ','app'],['hunger','هنقرستيشن','HUNGER STATION','app'],['jahez','جاهز','JAHEZ','app'],['ninja','نينجا','NINJA','app'],['keeta','كيتا','KEETA','app'],['nuggtah','نقطة','NUGGTAH','app'],['yalla','يلا','YALLA','app'],['others','تطبيقات أخرى','OTHER APPS','app']];
 const CL_DISC=[['hosp','ضيافة','Hospitality'],['ownm','خصم الملاك','Owners']];
-const CL_VAT=1.15,CL_TIME={am:'4:00 م',pm:'12:00 ص'},CL_FIXED=1000,CL_USERS=['tauquir'];
+const CL_VAT=1.15,CL_TIME={am:'—',pm:'آخر التشغيل (الفجر)'},CL_FIXED=1000,CL_USERS=['tauquir'];
 const isCloser=()=>!!(staff&&CL_USERS.includes(staff.rid));
 let clD=null;
 const c2=n=>(Math.round((+n||0)*100)/100).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:2});
@@ -2042,7 +2042,7 @@ function clCalc(V){V=V||{};const vv=V.v||{},f=k=>clEx(vv[k])||0;const counted=CL
   return {counted,pay,apps,total,cash,nonCash,flt,pdiff,expected,diff,deposit,pret,disc,visa:f('mada')}}
 const clName=id=>((roster.find(p=>p.id===id)||{}).ar)||'';
 async function openClose(D,S){closeDash();dashDir();$('#emp').hidden=true;const d=$('#dash');d.hidden=false;scrollTo(0,0);setTitle();d.innerHTML='<div class="msg">جاري التحميل…</div>';
-  const nwm=nowWorkMin(),date=D||today(),sh=S||(nwm<17*60?'am':'pm');let C=null,cfg=null,list=[];
+  const date=D||today(),sh='pm';let C=null,cfg=null,list=[];
   try{const [a,b]=await Promise.all([db.doc('closing/'+date+'_'+sh).get(),db.doc('closing/config').get()]);C=a.exists?a.data():null;cfg=b.exists?b.data():null}catch(e){}
   try{const ds=[0,-1,-2,-3,-4,-5,-6].map(n=>addDays(today(),n));const got=await Promise.all(ds.flatMap(x=>['am','pm'].map(s=>db.doc('closing/'+x+'_'+s).get().then(r=>r.exists?r.data():null).catch(()=>null))));list=got.filter(Boolean)}catch(e){}
   if(view!=='closing')return;
@@ -2056,9 +2056,9 @@ function drawClose(){const d=$('#dash');if(view!=='closing'||!clD)return;const V
   const st=Math.abs(R.diff)<0.01?['ok','✅ العهدة كاملة · Petty cash complete']:R.diff<0?['bad','🔴 عجز بالعهدة · Short '+c2(-R.diff)+' SAR']:['warn','🟡 زيادة · Over '+c2(R.diff)+' SAR'];
   const sel=(k,cur)=>`<select data-cl="${k}"><option value="">— اختر · Select —</option>${roster.map(p=>`<option value="${esc(p.id)}" ${p.id===cur?'selected':''}>${esc((p.ar||p.name)+(p.ar&&p.name&&p.name!==p.ar?' · '+p.name:''))}</option>`).join('')}</select>`;
   d.innerHTML=`<div class="fade stack">
-   <div class="card stack"><h2>🧾 إقفال الكاشير <small class="cle">Cashier Closing</small></h2><p class="sub" style="margin-top:-6px">الصباحي يقفل ${CL_TIME.am}، والمسائي ${CL_TIME.pm}.<span class="ltrl">Morning closes at 4:00 PM, evening at 12:00 AM.</span></p>
+   <div class="card stack"><h2>🧾 إقفال الكاشير <small class="cle">Cashier Closing</small></h2><p class="sub" style="margin-top:-6px">إقفال واحد في اليوم، آخر التشغيل (الفجر).<span class="ltrl">One closing a day, at the end of operation (dawn).</span></p>
     <div class="datebar"><label class="dpick"><span>${esc(dayName(V.date))}</span><input type="date" id="cl_date" value="${V.date}" max="${today()}"></label>
-     <button class="btn ${V.sh==='am'?'pri':''}" data-clsh="am">☀️ صباحي · AM</button><button class="btn ${V.sh==='pm'?'pri':''}" data-clsh="pm">🌙 مسائي · PM</button></div>
+     </div>
     ${V.saved?`<div class="clsaved">✓ محفوظ · Saved ${hm(V.ts)}${lock?` <button class="btn sm" id="cl_edit">✏️ تعديل · Edit</button>`:' — تعدّل الحين · editing'}</div>`:''}</div>
    ${clDayCard(V)}
    <fieldset class="clfs" ${lock?'disabled':''}>
@@ -2084,7 +2084,7 @@ function drawClose(){const d=$('#dash');if(view!=='closing'||!clD)return;const V
    </fieldset>
    <div class="card stack"><div class="err" id="cl_e"></div>
     <div class="edbar">${lock?'':`<button class="btn pri" id="cl_save">💾 حفظ · Save</button>`}${V.sh==='pm'?`<button class="btn" id="cl_print">🖨️ طباعة أوراق اليوم · Print</button>`:''}</div>
-    <p class="sub" style="margin:0">${V.sh==='pm'?'تنطبع: ورقة الصباح + ورقة المساء + نموذج الإقفال اليومي.<span class="ltrl">Prints the day closing sheet (AM + PM combined) + daily form.</span>':'شفت الصباح ما يطبع — أوراقه تنطبع مع إقفال المساء.<span class="ltrl">Morning is printed with the evening closing.</span>'} 📎 أرفق تقارير التطبيقات.<span class="ltrl">Attach the delivery apps reports.</span></p></div>
+    <p class="sub" style="margin:0">${V.sh==='pm'?'تنطبع: ورقة الإقفال + نموذج الإقفال اليومي.<span class="ltrl">Prints the closing sheet + daily form.</span>':'شفت الصباح ما يطبع — أوراقه تنطبع مع إقفال المساء.<span class="ltrl">Morning is printed with the evening closing.</span>'} 📎 أرفق تقارير التطبيقات.<span class="ltrl">Attach the delivery apps reports.</span></p></div>
    ${V.list&&V.list.length?`<div class="card stack"><h3 class="clh">آخر الإقفالات · Recent</h3>${V.list.map(x=>{const r=clCalc(x);return `<button class="row clold" data-clopen="${x.date}|${x.sh}"><div class="t"><b>${esc(dayName(x.date))} · ${x.sh==='am'?'صباحي':'مسائي'}</b><small>${esc(clName(x.cashier))} · البيع بدون ضريبة ${c2(r.total/CL_VAT)}</small></div><span class="pill ${Math.abs(r.diff)<0.01?'p-ok':r.diff<0?'p-bad':'p-warn'}">${Math.abs(r.diff)<0.01?'مطابق':(r.diff<0?'عجز ':'زيادة ')+c2(Math.abs(r.diff))}</span></button>`}).join('')}</div>`:''}
   </div>`;
   // signature pad
@@ -2169,7 +2169,7 @@ function clDaily(A,P){const RA=A?clCalc(A):null,RP=P?clCalc(P):null,D=(A||P).dat
 async function clPrintDay(V){let A=null,P=null;try{const [a,p]=await Promise.all([db.doc('closing/'+V.date+'_am').get(),db.doc('closing/'+V.date+'_pm').get()]);A=a.exists?a.data():null;P=p.exists?p.data():null}catch(e){}
   if(!P&&V.sh==='pm')P=V;if(!A&&!P){toast('ما فيه إقفال محفوظ لهذا اليوم · No saved closing for this day');return}
   let pa=document.getElementById('printArea');if(!pa){pa=document.createElement('div');pa.id='printArea';document.body.appendChild(pa)}
-  pa.innerHTML=clSheetDay(A,P)+clDaily(A,P);if(!A)toast('إقفال الصباح مو محفوظ · Morning closing not saved');
+  pa.innerHTML=clSheetDay(A,P)+clDaily(A,P);
   const ims=[...pa.querySelectorAll('img')];await Promise.all(ims.map(i=>(i.complete&&i.naturalWidth)?0:new Promise(r=>{i.onload=i.onerror=r;setTimeout(r,3000)})));await Promise.all(ims.map(i=>i.decode?i.decode().catch(()=>{}):0));setTimeout(()=>window.print(),400)}
 /* ======================= weekly schedule (everyone) ======================= */
 function openWeek(){closeDash();if(lang==='ar'||isAdmin)dashDir();$('#emp').hidden=true;const d=$('#dash');d.hidden=false;scrollTo(0,0);setTitle();
