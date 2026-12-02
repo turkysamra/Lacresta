@@ -1030,7 +1030,7 @@ async function init(){
   if(isOwnerF()&&roster.length)migrateSched().catch(()=>{});
   greet();
   if(isAdmin&&pureMgr()){route();if(!location.hash||!['#manager','#idara'].includes(location.hash))go('home');restoreView();toDashBtn();return}
-  if(staff&&staff.lang&&staff.rid){watchMine();watchPlan();tasks()}else if(staff)register(true);else showGate();
+  if(staff&&staff.lang&&staff.rid){watchMine();watchPlan();tasks()}else if(staff)register(true);else if(isAdmin&&meMgr){route();go(location.hash&&location.hash.length>1?location.hash.slice(1):'review');restoreView();toDashBtn();return}else showGate();
   route();restoreView();toDashBtn();
 }
 async function migrateSched(){return;const mt=await db.doc('plan/meta').get(),M=mt.exists?(mt.data()||{}):{};
@@ -2271,6 +2271,7 @@ function go(v){closeDrawer();
   previewNew=false;ss.set('lacresta_view',v);
   if(!['home','checklist','team','me','week'].includes(v)&&meMgr&&!can(v)){toast('هذا القسم مو ضمن صلاحيتك');v='home'}
   if(v==='home'&&isAdmin&&pureMgr()){v='m_day'}
+  if(v==='home'&&meMgr&&!(staff&&staff.rid)&&can('review'))v='review';
   if(['checklist','team','me'].includes(v)&&pureMgr())v=meMgr&&can('m_day')?'m_day':'home';
   view=v;
   if(v==='staffmsg'){ensureMgr(openReport);return}
