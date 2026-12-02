@@ -420,7 +420,7 @@ html.pvon body{padding-bottom:80px}
     <p class="mid gold hl drop" id="l3" style="animation-delay:.75s;font-weight:700">جاهز تشيك ليستك؟</p>
   </section>
   <main id="main"><div class="msg rv">جاري التحميل…</div></main>
-  <footer><span>لاكريستا · La Cresta · v11</span><span style="opacity:.7">مدعوم من تشغيل · Powered by Tashgeel</span></footer>
+  <footer><span>لاكريستا · La Cresta · v12</span><span style="opacity:.7">مدعوم من تشغيل · Powered by Tashgeel</span></footer>
 </div>
 <div class="wrap" id="dash" hidden></div>
 <button class="todash" id="toDash" hidden>📊 لوحة المتابعة</button>
@@ -507,7 +507,7 @@ window.claude={use:async n=>{await authReady;if(!SESSION)return null;if(n==='db'
 
 /* ---------- sign in / sign up screen ---------- */
 async function fetchMember(){const {data}=await sb.from('members').select('uid,name,email,level').eq('uid',SESSION.user.id).maybeSingle();return data||{level:'interact',name:''}}
-async function loadMember(){cUser();if(CC.m&&CC.m.uid===SESSION.user.id){MEMBER=CC.m;fetchMember().then(m=>{CC.m=m;cSave();if(m.level!==MEMBER.level)location.reload()}).catch(()=>{});return}
+async function loadMember(){cUser();if(CC.m&&CC.m.uid===SESSION.user.id){MEMBER=CC.m;fetchMember().then(m=>{CC.m=m;try{localStorage.setItem(CK,JSON.stringify(CC))}catch(e){}if(m.level!==MEMBER.level&&!sessionStorage.getItem('lc_rl')){try{sessionStorage.setItem('lc_rl','1')}catch(e){}location.reload()}else{try{sessionStorage.removeItem('lc_rl')}catch(e){}}}).catch(()=>{});return}
   MEMBER=await fetchMember();CC.m=MEMBER;cSave()}
 window.__rpc=(fn,args)=>sb.rpc(fn,args);
 window.__fn=(name,body)=>sb.functions.invoke(name,{body});
