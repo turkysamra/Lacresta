@@ -419,7 +419,7 @@ html.pvon body{padding-bottom:80px}
     <p class="mid gold hl drop" id="l3" style="animation-delay:.75s;font-weight:700">جاهز تشيك ليستك؟</p>
   </section>
   <main id="main"><div class="msg rv">جاري التحميل…</div></main>
-  <footer><span>لاكريستا · La Cresta · v4</span></footer>
+  <footer><span>لاكريستا · La Cresta · v5</span></footer>
 </div>
 <div class="wrap" id="dash" hidden></div>
 <button class="todash" id="toDash" hidden>📊 لوحة المتابعة</button>
@@ -1751,7 +1751,14 @@ function renderPlan(){
        return `<div class="prow ${ov?'ovr':''}" data-k="${esc(p.id)}"><div class="ph"><div><b>${esc(p.ar||p.name)}</b>${p.name&&p.name!==p.ar?` <span class="sub">${esc(p.name)}</span>`:''}${reg[p.id]?'':' <span class="pill p-warn" style="font-size:10px">لم يسجّل</span>'}</div><div class="seg3"><button data-sh="am" class="${(cur.sh||'am')==='am'?'on':''}">صباحي</button><button data-sh="pm" class="${cur.sh==='pm'?'on':''}">مسائي</button></div></div>
        ${W==null?`<div class="pline"><select data-offsel>${offOpts(p.off)}</select>${pendDel===p.id?`<span class="delc">متأكد؟ <button class="btn sm badb" data-del="yes">حذف</button><button class="btn sm" data-del="no">لا</button></span>`:`<button class="link delb" data-del="ask">🗑 حذف</button>`}</div>`:(ov?`<div class="pline"><span class="sub">مختلف عن الأساسي</span><button class="link" data-wreset="1">↺ نفس الأساسي</button></div>`:'')}
        ${tmRow(W==null?p.tm:((ov&&ov.tm)||p.tm),cur.sh||'am')}<div class="chips">${chipsHTML(cur.st)}</div></div>`}).join('')
-     +`<div class="card stack" style="margin-top:10px;padding:12px">${addOpen?`<b>موظف جديد</b><div class="addrow"><input id="nn_ar" placeholder="الاسم بالعربي"><input id="nn_en" placeholder="Name in English" dir="ltr"></div><div class="addrow"><select id="nn_off">${offOpts('')}</select><select id="nn_sh"><option value="am">صباحي</option><option value="pm">مسائي</option></select></div><div style="display:flex;gap:8px"><button class="btn pri" data-pa="addsave">إضافة</button><button class="btn" data-pa="addcancel">إلغاء</button></div>`:`<button class="link" data-pa="add">+ إضافة موظف جديد</button>`}</div>`
+     +`<div class="card stack" style="margin-top:10px;padding:12px">${addOpen?`<b style="font-size:17px">➕ موظف جديد</b>
+<label class="lbl">١. اسم الموظف<div class="addrow"><input id="nn_ar" placeholder="الاسم بالعربي" maxlength="40"><input id="nn_en" placeholder="Name in English (اختياري)" dir="ltr" maxlength="40"></div></label>
+<div class="lbl">٢. المسمى <small>(تقدر تختار أكثر من واحد)</small><div class="chips" id="nn_st">${ROLES.map(r=>`<button type="button" data-nst="${r.id}" class="${addSt.includes(r.id)?'on':''}">${esc(r.ar)}</button>`).join('')}</div></div>
+<div class="lbl">٣. الوردية والدوام<div class="seg2" id="nn_shs"><button type="button" data-nsh="am" class="on">☀️ صباحي</button><button type="button" data-nsh="pm">🌙 مسائي</button></div>
+<div class="ptm"><span>من</span><input type="time" id="nn_f" value="${SHDEF.am.split('-')[0]}"><span>إلى</span><input type="time" id="nn_t" value="${SHDEF.am.split('-')[1]}"></div></div>
+<label class="lbl">٤. يوم الإجازة<select id="nn_off">${offOpts('')}</select></label>
+<div class="err" id="nn_e"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" data-pa="addsave" style="flex:1">حفظ الموظف</button><button class="btn" data-pa="addcancel">إلغاء</button></div>`:`<button class="btn pri" data-pa="add">➕ إضافة موظف جديد</button>${roster.length?'':'<p class="sub" style="margin:6px 0 0">ابدأ بإضافة أول موظف: اسمه، مسماه، دوامه، ويوم إجازته — كلها من مكان واحد.</p>'}`}</div>`
      +`<div class="psave card stack"><button class="btn pri" data-pa="savefixed" ${dirtyR?'':'disabled'}>${dirtyR?'حفظ التوزيع الثابت':'✓ التوزيع الثابت محفوظ'}</button><button class="btn" data-pa="copy">📋 نسخ توزيع اليوم للقروب</button><textarea id="ptext" readonly hidden></textarea></div>`;
     return}
   if(draftDate!==boardDate||!draft){draft=effectiveAll(boardDate);draftDate=boardDate}
@@ -1765,7 +1772,10 @@ function renderPlan(){
    +`<div class="psave card stack"><button class="btn pri" data-pa="day">حفظ لهذا اليوم</button>${isOver?'<button class="link" data-pa="reset">إلغاء التعديل والرجوع للثابت</button>':''}<button class="btn" data-pa="copy">📋 نسخ التوزيع للقروب</button><textarea id="ptext" readonly hidden></textarea></div>`;
 }
 async function saveRoster(list,msg){list=list.map(p=>{const r=roster.find(x=>x.id===p.id);const q={...p};if(r&&r.uid)q.uid=r.uid;else delete q.uid;return q});await db.doc('roster/list').set({people:list,ts:Date.now()});roster=clone(list);draftR=clone(list);dirtyR=false;if(msg)toast(msg)}
+let addSt=[];
 async function planClick(ev){
+  const nst=ev.target.closest('[data-nst]');if(nst){const r=nst.dataset.nst,i=addSt.indexOf(r);if(i>=0)addSt.splice(i,1);else{addSt.push(r);const f=roleById[r]&&roleById[r].shift;if(f){const sb=document.querySelector('#nn_shs [data-nsh="'+f+'"]');if(sb)sb.click()}}nst.classList.toggle('on',addSt.includes(r));return}
+  const nsh=ev.target.closest('[data-nsh]');if(nsh){document.querySelectorAll('#nn_shs [data-nsh]').forEach(x=>x.classList.toggle('on',x===nsh));const [f,t]=SHDEF[nsh.dataset.nsh].split('-');$('#nn_f').value=f;$('#nn_t').value=t;return}
   const pm=ev.target.closest('[data-pm]');if(pm){pmode=pm.dataset.pm;renderPlan();return}
   const wb=ev.target.closest('[data-w]');if(wb){wsel=wb.dataset.w;pendDel='';renderPlan();return}
   const row=ev.target.closest('.prow'),b=ev.target.closest('button');
@@ -1783,12 +1793,17 @@ async function planClick(ev){
     else if(b.dataset.st){const r=b.dataset.st,i=(a.st=a.st||[]).indexOf(r);if(i>=0)a.st.splice(i,1);else{a.st.push(r);const f=roleById[r].shift;if(f)a.sh=f}a.off=false}
     renderPlan();return}
   const p=ev.target.closest('[data-pa]');if(!p)return;const act=p.dataset.pa;
-  if(act==='add'){addOpen=true;renderPlan();$('#nn_ar').focus();return}
+  if(act==='add'){addOpen=true;addSt=[];renderPlan();const f=$('#nn_ar');f.scrollIntoView({block:'center'});f.focus();return}
   if(act==='addcancel'){addOpen=false;renderPlan();return}
-  if(act==='addsave'){const ar=$('#nn_ar').value.trim(),en=$('#nn_en').value.trim();if(!ar&&!en)return toast('اكتب الاسم');
+  if(act==='addsave'){const er=$('#nn_e');er.textContent='';const ar=$('#nn_ar').value.trim(),en=$('#nn_en').value.trim();
+    if(!ar&&!en){er.textContent='اكتب اسم الموظف';$('#nn_ar').focus();return}
+    if(!addSt.length){er.textContent='اختر مسمى الموظف';return}
+    const f=$('#nn_f').value,t=$('#nn_t').value;if(toMin(f)==null||toMin(t)==null){er.textContent='اكتب وقت الدوام';return}
+    const sh=(document.querySelector('#nn_shs .on')||{}).dataset?.nsh||'am';
     const id=((en||'p').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'p')+'-'+Date.now().toString(36).slice(-4);
-    const offv=$('#nn_off').value;const list=[...draftR,{id,name:en||ar,ar:ar||en,sh:$('#nn_sh').value,off:offv===''?null:Number(offv),st:[]}];
-    try{await saveRoster(list,'تمت الإضافة ✓ — اختر مكانه');addOpen=false;renderPlan()}catch(e){toast('ما انحفظ')}return}
+    const offv=$('#nn_off').value;const list=[...draftR,{id,name:en||ar,ar:ar||en,sh,tm:f+'-'+t,off:offv===''?null:Number(offv),st:[...addSt]}];
+    p.disabled=true;
+    try{await saveRoster(list,'انحفظ ✓ '+(ar||en)+' — تقدر تضيف اللي بعده');addOpen=false;addSt=[];renderPlan()}catch(e){p.disabled=false;er.textContent='ما انحفظ — جرب مرة ثانية'}return}
   if(act==='savefixed'){p.disabled=true;try{await saveRoster(draftR,'انحفظ التوزيع الثابت ✓ — يطلع للموظفين كل يوم');renderPlan()}catch(e){p.disabled=false;toast('ما انحفظ')}return}
   if(act==='copy'){const txt=planText(pmode==='day'?boardDate:today());try{await navigator.clipboard.writeText(txt);toast('انسخ — الصقه في القروب ✓')}catch(e){const ta=$('#ptext');ta.hidden=false;ta.value=txt;ta.style.minHeight='180px';ta.select();toast('حدد النص وانسخه')}return}
   p.disabled=true;
