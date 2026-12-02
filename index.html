@@ -12,7 +12,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="لاكريستا">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<style>html{color-scheme:light}body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}[hidden]{display:none!important}.authc{max-width:380px;margin:10vh auto 0}</style>
+<style>html{color-scheme:light}body{margin:0}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}[hidden]{display:none!important}.authc{max-width:380px;margin:10vh auto 0}@media print{.pf.pfill{height:262mm;display:flex!important;flex-direction:column;font-size:12.5px!important;overflow:hidden}.pf.pfill .pt{margin-bottom:7px!important}.pf.pfill .pt.grow{flex:1 1 auto}.pf.pfill .pt td,.pf.pfill .pt th{padding:5px 8px!important;line-height:1.3!important}.pf.pfill .pfh img{height:56px!important}.pf.pfill .ptitle{font-size:16px!important;padding:8px!important}.pf.pfill .psig{height:40px!important}.pf.pfill .pt.sig td,.pf.pfill .sig3 td{height:44px!important}.pf.pfill .pnotes{min-height:60px!important}.pf.pfill .ar2 span,.pf.pfill .ar span{float:none!important;margin-inline-start:6px!important}}
+</style>
 <script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>if(!window.supabase)document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')</script>
 </head>
@@ -419,7 +420,7 @@ html.pvon body{padding-bottom:80px}
     <p class="mid gold hl drop" id="l3" style="animation-delay:.75s;font-weight:700">جاهز تشيك ليستك؟</p>
   </section>
   <main id="main"><div class="msg rv">جاري التحميل…</div></main>
-  <footer><span>لاكريستا · La Cresta · v9</span></footer>
+  <footer><span>لاكريستا · La Cresta · v10</span></footer>
 </div>
 <div class="wrap" id="dash" hidden></div>
 <button class="todash" id="toDash" hidden>📊 لوحة المتابعة</button>
@@ -2121,7 +2122,7 @@ function clSheet(V){const R=clCalc(V),[y,mo,dd]=V.date.split('-');
   return `<section class="pf"><div class="pfh"><div class="pbox">SHIFT CLOSING</div><img src="${document.querySelector('.logo').src}" alt=""><div class="pbox">إقفال اليومية</div></div>
    <table class="pt"><tr><td class="en">DATE</td><td class="vl">${dd} / ${mo} / ${y}</td><td class="ar">التاريخ</td></tr>
    <tr><td class="en">SHIFT TIME</td><td class="vl">${V.sh==='am'?'☑ AM / ص &nbsp;&nbsp; ☐ PM / م':'☐ AM / ص &nbsp;&nbsp; ☑ PM / م'}</td><td class="ar">موعد الشفت</td></tr></table>
-   <table class="pt">${CL_ROWS.filter(x=>x[3]!=='ret').map(([k,a,e])=>row(e,a,k==='cash'?R.cash:(clEx((V.v||{})[k])??''))).join('')}${row('PETTY CASH','عهدة الكاشير (الباقي بالدرج)',R.pret)}
+   <table class="pt grow">${CL_ROWS.filter(x=>x[3]!=='ret').map(([k,a,e])=>row(e,a,k==='cash'?R.cash:(clEx((V.v||{})[k])??''))).join('')}${row('PETTY CASH','عهدة الكاشير (الباقي بالدرج)',R.pret)}
    <tr class="tot"><td class="en">TOTAL</td><td class="vl">${c2(R.total)}</td><td class="ar">الإجمالي</td></tr></table>
    <table class="pt sm"><tr><th>الفئة</th>${CL_DEN.map(x=>`<th>${x}</th>`).join('')}<th>هللات</th><th>المعدود</th></tr><tr><td>العدد</td>${CL_DEN.map(x=>`<td>${esc((V.den||{})[x]||'')}</td>`).join('')}<td>${esc(V.coins||'')}</td><td><b>${c2(R.counted)}</b></td></tr></table>
    <table class="pt sm"><tr><td>المفروض بالدرج (عهدة ${c2(CL_FIXED)} + كاش البيع)</td><td><b>${c2(R.expected)}</b></td><td>المعدود</td><td><b>${c2(R.counted)}</b></td><td>${Math.abs(R.diff)<0.01?'العهدة كاملة':R.diff<0?'عجز بالعهدة':'زيادة'}</td><td><b>${Math.abs(R.diff)<0.01?'—':c2(Math.abs(R.diff))}</b></td></tr></table>
@@ -2134,38 +2135,31 @@ function clSheetDay(A,P){const L=[A,P].filter(Boolean),RS=L.map(clCalc),F=P||A,R
   const sum=k=>{let t=0,any=false;for(const X of L){const n=clEx((X.v||{})[k]);if(n!=null){t+=n;any=true}}return any?t:''};
   const tot=RS.reduce((a,r)=>a+r.total,0),cash=RS.reduce((a,r)=>a+r.cash,0),dep=RS.reduce((a,r)=>a+r.deposit,0),d=RF.diff;
   const row=(e,a,val)=>`<tr><td class="en">${e}</td><td class="vl">${val===''||val==null?'':c2(val)}</td><td class="ar">${a}</td></tr>`;
-  const who=(X,lbl)=>X?`<tr><td class="en">Supervisor (${lbl}) /</td><td class="vl">${esc(clName(X.cashier))}</td><td class="ar">مسؤول الإقفال (${lbl==='AM'?'الصباح':'المساء'}) /</td></tr><tr><td class="en">Signature /</td><td class="vl">${X.sig?`<img class="psig" src="${X.sig}">`:''}</td><td class="ar">التوقيع /</td></tr>`:'';
-  return `<section class="pf pday"><div class="pfh"><div class="pbox">SHIFT CLOSING</div><img src="${document.querySelector('.logo').src}" alt=""><div class="pbox">إقفال اليومية</div></div>
+  const who=(X,lbl)=>X?`<tr><td class="en">Closed by /</td><td class="vl">${esc(clName(X.cashier))}</td><td class="ar">مسؤول الإقفال /</td></tr><tr><td class="en">Signature /</td><td class="vl">${X.sig?`<img class="psig" src="${X.sig}">`:''}</td><td class="ar">التوقيع /</td></tr>`:'';
+  return `<section class="pf pday pfill"><div class="pfh"><div class="pbox">SHIFT CLOSING</div><img src="${document.querySelector('.logo').src}" alt=""><div class="pbox">إقفال اليومية</div></div>
    <table class="pt"><tr><td class="en">DATE</td><td class="vl">${dd} / ${mo} / ${y}</td><td class="ar">التاريخ</td></tr>
-   <tr><td class="en">SHIFT TIME</td><td class="vl"><span dir="ltr">${A?'☑':'☐'} AM &nbsp;&nbsp; ${P?'☑':'☐'} PM</span><br><b>إجمالي اليوم · DAY TOTAL</b></td><td class="ar">موعد الشفت</td></tr></table>
-   <table class="pt">${CL_ROWS.filter(x=>x[3]!=='ret').map(([k,a,e])=>row(e,a,k==='cash'?cash:sum(k))).join('')}${row('PETTY CASH','عهدة الكاشير (نهاية اليوم)',RF.pret)}
+   <tr><td class="en">CLOSING</td><td class="vl"><b>إقفال اليوم · DAY CLOSING</b></td><td class="ar">الإقفال</td></tr></table>
+   <table class="pt grow">${CL_ROWS.filter(x=>x[3]!=='ret').map(([k,a,e])=>row(e,a,k==='cash'?cash:sum(k))).join('')}${row('PETTY CASH','عهدة الكاشير (نهاية اليوم)',RF.pret)}
    <tr class="tot"><td class="en">TOTAL</td><td class="vl">${c2(tot)}</td><td class="ar">الإجمالي</td></tr></table>
-   <table class="pt sm"><tr><td>المسلّم للمالية (صباح + مساء)</td><td><b>${c2(dep)}</b></td><td>الدرج آخر اليوم</td><td><b>${c2(RF.counted)}</b></td><td>العهدة الباقية</td><td><b>${c2(RF.pret)}</b></td><td>${Math.abs(d)<0.01?'العهدة كاملة':d<0?'عجز بالعهدة':'زيادة'}</td><td><b>${Math.abs(d)<0.01?'—':c2(Math.abs(d))}</b></td></tr></table>
+   <table class="pt sm"><tr><td>المسلّم للمالية</td><td><b>${c2(dep)}</b></td><td>الدرج آخر اليوم</td><td><b>${c2(RF.counted)}</b></td><td>العهدة الباقية</td><td><b>${c2(RF.pret)}</b></td><td>${Math.abs(d)<0.01?'العهدة كاملة':d<0?'عجز بالعهدة':'زيادة'}</td><td><b>${Math.abs(d)<0.01?'—':c2(Math.abs(d))}</b></td></tr></table>
    <div class="pnote">يرجى إرفاق تقارير المبيعات للتطبيقات<br><span>please attach the delivery apps sales reports</span></div>
    <table class="pt sig">${who(A,'AM')}${who(P,'PM')}</table>
    <table class="pt sig"><tr><td class="en">Manager /</td><td class="vl"></td><td class="ar">مدير الفرع /</td></tr><tr><td class="en">Signature /</td><td class="vl"></td><td class="ar">التوقيع /</td></tr></table>
-   <div class="pnotes"><b>ملاحظات / Notes</b><div>${esc(L.map(X=>[X.reason?(X.sh==='am'?'الصباح':'المساء')+' — سبب الفرق: '+X.reason:'',X.notes||''].filter(Boolean).join(' — ')).filter(Boolean).join(' | '))}</div></div></section>`}
-function clDaily(A,P){const RA=A?clCalc(A):null,RP=P?clCalc(P):null,D=(A||P).date,[y,mo,dd]=D.split('-');
-  const v=(X,k)=>X?(clEx((X.v||{})[k])||''):'',dv=(X,k)=>X?(clEx((X.dsc||{})[k])||''):'',cv=x=>x===''||x==null?'':c2(x);
-  const r3=(a,e,va,vp,b)=>`<tr${b?' class="tot"':''}><td class="ar2">${a}<br><span>${e}</span></td><td class="vl">${cv(va)}</td><td class="vl">${cv(vp)}</td></tr>`;
-  const head=`<tr><th class="ar2">${'%'}</th><th>الوردية الصباحية (ريال) / morning</th><th>الوردية المسائية (ريال) / evening</th></tr>`;
-  const pays=[['مدى','Mada',X=>X?clCalc(X).visa:''],['كاش','Cash',X=>X?clCalc(X).cash:''],['ذا شيفز','The Chefs',X=>v(X,'chefs')],['جاهز','Jahez',X=>v(X,'jahez')],['هنقرستيشن','Hunger Station',X=>v(X,'hunger')],['كيتا','Keeta',X=>v(X,'keeta')],['نينجا','Ninja',X=>v(X,'ninja')],['نقطة','Nuggtah',X=>v(X,'nuggtah')],['يلا','YALLA',X=>v(X,'yalla')],['تطبيقات أخرى','Other apps',X=>v(X,'others')]];
-  const p1=`<section class="pf pg"><div class="ptitle">نموذج إقفال الوردية اليومي — DAILY SHIFT CLOSING</div>
-   <table class="pt"><tr><td class="ar">الفرع / BRANCH</td><td class="vl" colspan="2">لاكريستا</td></tr><tr><td class="ar">التاريخ / DATE</td><td class="vl" colspan="2">${dd} / ${mo} / ${y}</td></tr>
-   <tr><td class="ar">الوردية / SHIFT</td><td class="vl">صباحية</td><td class="vl">مسائية</td></tr><tr><td class="ar">اسم الكاشير / CASHIER NAME</td><td class="vl">${esc(A?clName(A.cashier):'')}</td><td class="vl">${esc(P?clName(P.cashier):'')}</td></tr>
-   <tr><td class="ar">اسم المشرف المسؤول / SUPERVISOR</td><td class="vl">${esc(A?clName(A.supervisor):'')}</td><td class="vl">${esc(P?clName(P.supervisor):'')}</td></tr></table>
-   <table class="pt">${head.replace('%','طريقة الدفع / المنصة<br><span>Payment Method</span>')}${pays.map(([a,e,fn])=>r3(a,e,fn(A),fn(P))).join('')}${r3('إجمالي المبيعات','Total Sales',RA?RA.total:'',RP?RP.total:'',1)}</table>
-   <table class="pt">${head.replace('%','نوع الخصم<br><span>Discount Type</span>')}${CL_DISC.map(([k,a,e])=>r3(a,e,dv(A,k),dv(P,k))).join('')}${r3('إجمالي الخصومات','Total Discount',RA?RA.disc:'',RP?RP.disc:'',1)}</table></section>`;
-  const p2=`<section class="pf pg"><div class="pwarn">⚠ العهدة النقدية الثابتة للفرع = 1,000 ريال — يجب التأكد من اكتمالها وإقفالها في الدرج/الخزنة قبل مغادرة الوردية</div>
-   <table class="pt">${head.replace('%','بند التسوية')}${r3('العهدة الثابتة المقررة للفرع','Fixed Petty Cash (Float)',CL_FIXED,CL_FIXED)}${r3('العهدة المعدودة فعليًا في بداية الوردية','Actual Petty Cash',A?CL_FIXED:'',RA?RA.pret:(P?CL_FIXED:''))}
-   ${r3('المبيعات النقدية حسب النظام','Cash Sales (POS)',RA?RA.cash:'',RP?RP.cash:'')}${r3('إجمالي الكاش المعدود في الدرج نهاية الوردية','Actual Cash',RA?RA.counted:'',RP?RP.counted:'')}
-   ${r3('المبلغ المسلّم للمالية (كاش البيع)','Deposited',RA?RA.deposit:'',RP?RP.deposit:'')}${r3('العهدة المُعادة وإقفالها في الدرج (يجب أن تساوي 1,000 ريال)','Petty Cash Return',RA?RA.pret:'',RP?RP.pret:'',1)}
-   ${r3('عجز / زيادة العهدة (− عجز)','Petty Cash Short / Over',RA?RA.diff:'',RP?RP.diff:'')}</table>
-   <table class="pt"><tr><td class="ar">ملاحظات: Notes</td><td class="vl">${esc(A?[A.reason,A.notes].filter(Boolean).join(' — '):'')}</td><td class="vl">${esc(P?[P.reason,P.notes].filter(Boolean).join(' — '):'')}</td></tr></table>
-   <table class="pt sig3"><tr><td class="ar">الكاشير (الاسم + التوقيع + الوقت)<br><span>Cashier name &amp; sign &amp; time</span></td><td class="vl">${A?esc(clName(A.cashier))+(A.sig?`<img class="psig" src="${A.sig}">`:'')+'<small>'+hm(A.ts)+'</small>':''}</td><td class="vl">${P?esc(clName(P.cashier))+(P.sig?`<img class="psig" src="${P.sig}">`:'')+'<small>'+hm(P.ts)+'</small>':''}</td></tr>
-   <tr><td class="ar">مشرف الوردية (الاسم + التوقيع)<br><span>Supervisor Name &amp; Sign</span></td><td class="vl">${esc(A?clName(A.supervisor):'')}</td><td class="vl">${esc(P?clName(P.supervisor):'')}</td></tr>
-   <tr><td class="ar">اعتماد المحاسب (الاسم + التوقيع + التاريخ)<br><span>Accountant Name &amp; Sign &amp; Date</span></td><td class="vl"></td><td class="vl"></td></tr></table></section>`;
-  return p1+p2}
+   <div class="pnotes"><b>ملاحظات / Notes</b><div>${esc(L.map(X=>[X.reason?'سبب الفرق: '+X.reason:'',X.notes||''].filter(Boolean).join(' — ')).filter(Boolean).join(' | '))}</div></div></section>`}
+function clDaily(A,P){const X=P||A,R=clCalc(X),[y,mo,dd]=X.date.split('-');
+  const v=k=>clEx((X.v||{})[k])??'',dv=k=>clEx((X.dsc||{})[k])??'',cv=x=>x===''||x==null?'':c2(x);
+  const r2=(a,e,val,b)=>`<tr${b?' class="tot"':''}><td class="ar2">${a} <span>${e}</span></td><td class="vl">${cv(val)}</td></tr>`;
+  const head=t=>`<tr><th class="ar2">${t}</th><th>المبلغ (ريال) / Amount (SAR)</th></tr>`;
+  const pays=[['مدى','Mada',R.visa],['كاش','Cash',R.cash],...CL_ROWS.filter(x=>x[3]==='app').map(([k,a,e])=>[a,e,v(k)])];
+  return `<section class="pf pg pfill"><div class="ptitle">نموذج الإقفال اليومي — DAILY CLOSING · لاكريستا</div>
+   <table class="pt"><tr><td class="ar">التاريخ / DATE</td><td class="vl">${dd} / ${mo} / ${y}</td></tr><tr><td class="ar">مسؤول الإقفال / CLOSED BY</td><td class="vl">${esc(clName(X.cashier))}</td></tr><tr><td class="ar">المشرف / SUPERVISOR</td><td class="vl">${esc(clName(X.supervisor))}</td></tr></table>
+   <table class="pt grow">${head('طريقة الدفع / المنصة <span>Payment Method</span>')}${pays.map(([a,e,val])=>r2(a,e,val)).join('')}${r2('إجمالي المبيعات','Total Sales',R.total,1)}${r2('البيع بدون ضريبة','Sales excl. VAT',Math.round(R.total/CL_VAT*100)/100,1)}</table>
+   <table class="pt grow">${head('نوع الخصم <span>Discount Type</span>')}${CL_DISC.map(([k,a,e])=>r2(a,e,dv(k))).join('')}${r2('إجمالي الخصومات','Total Discount',R.disc,1)}</table>
+   <table class="pt grow">${head('بند التسوية <span>Settlement</span>')}${r2('العهدة الثابتة','Fixed Petty Cash',X.baseFloat||CL_FIXED)}${r2('المبيعات النقدية حسب النظام','Cash Sales (POS)',R.cash)}${r2('إجمالي الكاش المعدود في الدرج','Actual Cash',R.counted)}${r2('المبلغ المسلّم للمالية','Deposited',R.deposit)}${r2('العهدة المُعادة للدرج','Petty Cash Return',R.pret,1)}${r2('عجز / زيادة العهدة (− عجز)','Short / Over',R.diff)}</table>
+   <table class="pt"><tr><td class="ar">ملاحظات / Notes</td><td class="vl">${esc([X.reason,X.notes].filter(Boolean).join(' — '))}</td></tr></table>
+   <table class="pt sig3"><tr><td class="ar">مسؤول الإقفال (الاسم + التوقيع + الوقت) <span>Closed by &amp; sign</span></td><td class="vl">${esc(clName(X.cashier))}${X.sig?`<img class="psig" src="${X.sig}">`:''}<small>${hm(X.ts)}</small></td></tr>
+   <tr><td class="ar">المشرف (الاسم + التوقيع) <span>Supervisor &amp; sign</span></td><td class="vl">${esc(clName(X.supervisor))}</td></tr>
+   <tr><td class="ar">اعتماد المحاسب (الاسم + التوقيع + التاريخ) <span>Accountant</span></td><td class="vl"></td></tr></table></section>`}
 async function clPrintDay(V){let A=null,P=null;try{const [a,p]=await Promise.all([db.doc('closing/'+V.date+'_am').get(),db.doc('closing/'+V.date+'_pm').get()]);A=a.exists?a.data():null;P=p.exists?p.data():null}catch(e){}
   if(!P&&V.sh==='pm')P=V;if(!A&&!P){toast('ما فيه إقفال محفوظ لهذا اليوم · No saved closing for this day');return}
   let pa=document.getElementById('printArea');if(!pa){pa=document.createElement('div');pa.id='printArea';document.body.appendChild(pa)}
